@@ -1,11 +1,11 @@
 import { Link } from 'react-router'
-import { BookX, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { BookX } from 'lucide-react'
 import { Button, Card, EmptyState } from '../../components/ui'
+import ContactDetails from '../../components/contact/ContactDetails'
 import { SearchBar } from '../../components/catalog'
 import { PageTransition } from '../../components/motion'
 import { useSettings } from '../../context/AppProviders'
 import { useDocumentTitle } from '../../hooks'
-import { formatPhone, telHref } from '../../utils'
 import { useI18n } from '../../i18n'
 
 export function AboutPage() {
@@ -29,30 +29,13 @@ export function ContactPage() {
   const { t } = useI18n()
   useDocumentTitle(t('content.contactDocTitle'))
   const s = useSettings()
-  const wa = s['contact.whatsapp_number']
-  const items = [
-    wa && { icon: MessageCircle, label: t('content.whatsapp'), value: formatPhone(wa), href: `https://wa.me/${wa}` },
-    s['contact.phone'] && { icon: Phone, label: t('content.phone'), value: formatPhone(s['contact.phone']), href: telHref(s['contact.phone']) },
-    s['contact.email'] && { icon: Mail, label: t('content.email'), value: s['contact.email'], href: `mailto:${s['contact.email']}` },
-    s['contact.address'] && { icon: MapPin, label: t('content.address'), value: s['contact.address'] },
-  ].filter(Boolean)
   return (
-    <PageTransition className="container-page max-w-4xl py-10">
-      <h1 className="text-[32px] font-bold">{t('content.contactDocTitle')}</h1>
-      <p className="mt-2 text-body">{t('content.contactSubtitle')}</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {items.length === 0 && <p className="text-muted">{t('content.contactSoon')}</p>}
-        {items.map(({ icon: Icon, label, value, href }) => (
-          <Card key={label} className="flex items-start gap-4 p-5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand"><Icon className="size-5" /></span>
-            <div>
-              <p className="text-sm font-semibold text-muted">{label}</p>
-              {href ? <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="font-semibold text-ink hover:text-brand">{value}</a>
-                : <p className="whitespace-pre-line font-semibold">{value}</p>}
-            </div>
-          </Card>
-        ))}
+    <PageTransition className="container-page max-w-5xl py-10">
+      <div className="text-center">
+        <h1 className="text-[32px] font-bold">{t('content.contactDocTitle')}</h1>
+        <p className="mt-2 text-body">{t('content.contactSubtitle')}</p>
       </div>
+      <ContactDetails className="mt-8" />
       {s['contact.map_embed_url'] && (
         <iframe title={t('content.map')} src={s['contact.map_embed_url']} className="mt-6 h-80 w-full rounded-xl border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
       )}

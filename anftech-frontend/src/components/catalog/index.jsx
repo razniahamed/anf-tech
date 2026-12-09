@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronRight, Loader2, Minus, Plus, Search, ShoppingCart, X } from 'lucide-react'
-import { AvailabilityBadge, Badge, Placeholder, Skeleton } from '../ui'
+import { Check, ChevronRight, MessageCircle, Search } from 'lucide-react'
+import { AvailabilityBadge, Badge, Button, Placeholder, Skeleton } from '../ui'
 import { StaggerItem } from '../motion'
-import { useCart, useToast } from '../../context/AppProviders'
+import { useSettings } from '../../context/AppProviders'
 import { productService } from '../../services/shopService'
 import { useDebounce } from '../../hooks'
-import { cx, formatLKR, storage } from '../../utils'
+import { bookEnquiryMessage, cx, formatLKR, storage, whatsappHref } from '../../utils'
 import { paths } from '../../routes/paths'
 import { duration, ease } from '../../utils/motion'
 import { useI18n } from '../../i18n'
@@ -99,77 +99,18 @@ export function SelectionSkeleton({ count = 6, className }) {
   )
 }
 
-// ------------------------------------------------------------------ QuantitySelector
-export function QuantitySelector({ value, onChange, max = 99, min = 1, disabled, size = 'md' }) {
+// ------------------------------------------------------------------ WhatsAppEnquiryButton
+/** Opens WhatsApp with a ready-made enquiry for this book (name + price), sent to the shop's configured number. */
+export function WhatsAppEnquiryButton({ product, className, size = 'lg' }) {
   const { t } = useI18n()
-  const [text, setText] = useState(String(value))
-  useEffect(() => setText(String(value)), [value])
-  const commit = (v) => {
-    const n = Math.max(min, Math.min(max, parseInt(v, 10) || min))
-    setText(String(n))
-    if (n !== value) onChange(n)
-  }
-  const h = size === 'sm' ? 'h-9' : 'h-11'
+  const settings = useSettings()
+  const number = settings['contact.whatsapp_number']
+  if (!number) return null
   return (
-    <div className={cx('inline-flex items-center rounded-lg ring-1 ring-line', h)}>
-      <button type="button" aria-label={t('product.decrease')} disabled={disabled || value <= min} onClick={() => commit(value - 1)}
-        className="flex h-full w-10 items-center justify-center text-body hover:text-brand disabled:opacity-30"><Minus className="size-4" /></button>
-      <div className="relative h-full w-10 overflow-hidden">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.input key={value} aria-label={t('product.quantity')} inputMode="numeric" disabled={disabled}
-            initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} transition={{ duration: duration.fast }}
-            value={text} onChange={(e) => setText(e.target.value.replace(/\D/g, ''))} onBlur={(e) => commit(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && commit(e.currentTarget.value)}
-            className="tabular absolute inset-0 w-full bg-transparent text-center font-semibold focus:outline-none" />
-        </AnimatePresence>
-      </div>
-      <button type="button" aria-label={t('product.increase')} disabled={disabled || value >= max} onClick={() => commit(value + 1)}
-        className="flex h-full w-10 items-center justify-center text-body hover:text-brand disabled:opacity-30"><Plus className="size-4" /></button>
-    </div>
-  )
-}
-
-// ------------------------------------------------------------------ AddToCartButton
-export function AddToCartButton({ product, quantity = 1, className, compact = false }) {
-  const { add } = useCart()
-  const toast = useToast()
-  const { t } = useI18n()
-  const [state, setState] = useState('idle')
-  const out = product.availability === 'OUT_OF_STOCK'
-  const click = async (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (state !== 'idle') return
-    setState('loading')
-    try {
-      await add(product, quantity)
-      setState('done')
-      setTimeout(() => setState('idle'), 1200)
-    } catch (err) {
-      setState('idle')
-      toast.error(err)
-    }
-  }
-  if (out) {
-    return (
-      <button disabled className={cx('inline-flex h-10 items-center justify-center rounded-lg bg-gray-100 px-3 text-sm font-semibold text-muted', className)}>
-        {compact ? <X className="size-4" aria-label={t('product.outOfStock')} /> : t('product.outOfStock')}
-      </button>
-    )
-  }
-  return (
-    <button onClick={click} aria-label={t('product.addAria', { name: product.name })}
-      className={cx('inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition duration-150 active:scale-[0.97]',
-        state === 'done' ? 'bg-success text-white' : 'bg-brand text-white hover:bg-brand-bright', className)}>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span key={state} className="inline-flex items-center gap-2" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }} transition={{ duration: duration.fast }}>
-          {state === 'loading' ? <Loader2 className="size-4 animate-spin" />
-            : state === 'done' ? <><Check className="size-4" />{!compact && t('product.added')}</>
-            : <><ShoppingCart className="size-4" />{!compact && t('product.addToCart')}</>}
-        </motion.span>
-      </AnimatePresence>
-    </button>
+    <Button as="a" href={whatsappHref(number, bookEnquiryMessage(product))} target="_blank" rel="noopener noreferrer"
+      size={size} icon={MessageCircle} className={className}>
+      {t('product.whatsapp')}
+    </Button>
   )
 }
 
@@ -193,10 +134,7 @@ export function ProductCard({ product, index = 0 }) {
           {product.shortDescription && <p className="mt-1 hidden text-xs text-body sm:line-clamp-2">{product.shortDescription}</p>}
           <div className="mt-auto pt-3">
             <AvailabilityBadge availability={product.availability} quantity={product.stockQuantity} />
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="tabular text-base font-bold text-ink">{formatLKR(product.price)}</span>
-              <AddToCartButton product={product} compact className="w-10" />
-            </div>
+            <p className="tabular mt-2 text-base font-bold text-ink">{formatLKR(product.price)}</p>
           </div>
         </div>
       </div>

@@ -74,7 +74,7 @@ export function SignupPage() {
   const rules = {
     fullName: [required(t('auth.errEnterName')), [(v) => v.trim().length >= 2, t('auth.errEnterName')]],
     email: [required(t('auth.errEnterEmail')), [isEmail, t('auth.errValidEmail')]],
-    phone: [required(t('checkout.errMobile')), [isPhone, t('checkout.errMobileInvalid')]],
+    phone: [required(t('auth.errMobile')), [isPhone, t('auth.errMobileInvalid')]],
     password: [[isPassword, t('auth.errPassword')]],
     confirmPassword: [[(v, all) => v === all.password, t('auth.errPasswordMatch')]],
   }

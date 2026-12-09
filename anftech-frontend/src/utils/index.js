@@ -20,6 +20,24 @@ export function formatPhone(v) {
 /** tel: link without spaces, e.g. "tel:+94773664619". */
 export const telHref = (v) => `tel:${String(v || '').replace(/[^\d+]/g, '')}`
 
+/** wa.me link; `number` in any format (digits are kept), optional pre-filled message. */
+export const whatsappHref = (number, text) => {
+  const digits = String(number || '').replace(/\D/g, '').replace(/^0(?=7\d{8}$)/, '94')
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`
+}
+
+/** The ready-made WhatsApp enquiry a visitor sends about one book (kept in English for the shop). */
+export const bookEnquiryMessage = (product) => [
+  'Hello ANF Tech,',
+  '',
+  'I am interested in purchasing this book.',
+  '',
+  `Book Name: ${product.name}`,
+  `Price: ${formatLKR(product.price)}`,
+  '',
+  'Please provide further details.',
+].join('\n')
+
 // ---- validators (mirror backend rules, 06 §1.5)
 export const SL_PHONE = /^(?:\+94|94|0)?7\d{8}$/
 export const isPhone = (v) => SL_PHONE.test(String(v || '').replace(/[\s-]/g, ''))

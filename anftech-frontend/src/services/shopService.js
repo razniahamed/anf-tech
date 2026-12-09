@@ -1,4 +1,4 @@
-// Customer-facing API: auth, catalogue, cart, orders, account, settings (06 §2–5).
+// Customer-facing API: auth, catalogue, account, settings (06 §2–5). Ordering happens on WhatsApp.
 import api, { data } from './apiClient'
 
 const clean = (params) =>
@@ -29,27 +29,10 @@ export const productService = {
   suggest: (q, signal) => data(api.get('/products/suggest', { params: { q }, signal })),
 }
 
-export const cartService = {
-  validate: (items) => data(api.post('/cart/validate', { items })),
-  get: () => data(api.get('/cart')),
-  add: (productId, quantity) => data(api.post('/cart/items', { productId, quantity })),
-  update: (itemId, quantity) => data(api.put(`/cart/items/${itemId}`, { quantity })),
-  remove: (itemId) => data(api.delete(`/cart/items/${itemId}`)),
-  clear: () => api.delete('/cart'),
-  merge: (items) => data(api.post('/cart/merge', { items })),
-}
-
-export const orderService = {
-  place: (body) => data(api.post('/orders', body)),
-}
-
 export const accountService = {
   profile: () => data(api.get('/account/profile')),
   updateProfile: (body) => data(api.put('/account/profile', body)),
-  updateAddress: (body) => data(api.put('/account/address', body)),
   changePassword: (body) => api.put('/account/password', body),
-  orders: (page = 0) => data(api.get('/account/orders', { params: { page, size: 10 } })),
-  order: (orderNumber) => data(api.get(`/account/orders/${encodeURIComponent(orderNumber)}`)),
 }
 
 // Student popup (optional, no account): resolves only once the server has saved the record.

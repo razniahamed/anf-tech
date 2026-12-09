@@ -27,11 +27,13 @@ export const DISTRICTS = [
 export const MAX_QTY = 99
 
 /**
- * Official ANF TECH contact number (+94 77 366 4619). The live values come from
+ * Official ANF TECH contact details (+94 77 366 4619, anftech.edu@gmail.com). The live values come from
  * Admin → Settings (website_settings table); these are only the fallback used when a
  * setting is empty or the settings API cannot be reached.
  */
 export const OFFICIAL_CONTACT = {
   'contact.whatsapp_number': '94773664619', // wa.me format: digits only, no + or spaces
   'contact.phone': '+94 77 366 4619',
+  'contact.email': 'anftech.edu@gmail.com',
+  'contact.address': 'Old Kalmunai Road, Kattankudy, Batticaloa, Sri Lanka.',
 }

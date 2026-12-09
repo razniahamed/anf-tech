@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { CheckCircle2, Info, X, XCircle } from 'lucide-react'
-import { authService, cartService, settingsService } from '../services/shopService'
+import { authService, settingsService } from '../services/shopService'
 import { ensureCsrf, SESSION_ENDED_EVENT } from '../services/apiClient'
 import { storage } from '../utils'
 import { OFFICIAL_CONTACT } from '../utils/constants'
@@ -129,135 +129,9 @@ function AuthProvider({ children }) {
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>
 }
 
-// ============================================================ Cart
-// Guests: [{productId, quantity, knownPrice}] in localStorage, validated by the server.
-// Customers: server cart. Both are exposed through one API.
-const CartCtx = createContext(null)
-export const useCart = () => useContext(CartCtx)
-const GUEST_KEY = 'anf.cart'
-const EMPTY = { items: [], itemCount: 0, total: 0, warnings: [] }
-
-function CartProvider({ children }) {
-  const { user, ready, isCustomer } = useAuth()
-  const toast = useToast()
-  const { t } = useI18n()
-  const [cart, setCart] = useState(EMPTY)
-  const [loading, setLoading] = useState(true)
-  const [drawer, setDrawer] = useState({ open: false, item: null })
-  const [bump, setBump] = useState(0)
-  const mergedFor = useRef(null)
-
-  const saveGuest = (dto) => {
-    storage.set(GUEST_KEY, dto.items.map((i) => ({ productId: i.productId, quantity: i.quantity, knownPrice: i.unitPrice })))
-    return dto
-  }
-
-  const refresh = useCallback(async () => {
-    setLoading(true)
-    try {
-      if (isCustomer) {
-        const guest = storage.get(GUEST_KEY, [])
-        let dto
-        if (guest.length && mergedFor.current !== user.id) {
-          dto = await cartService.merge(guest.map(({ productId, quantity }) => ({ productId, quantity })))
-          storage.remove(GUEST_KEY)
-        } else {
-          dto = await cartService.get()
-        }
-        mergedFor.current = user.id
-        setCart(dto)
-        return dto
-      }
-      const guest = storage.get(GUEST_KEY, [])
-      if (!guest.length) { setCart(EMPTY); return EMPTY }
-      const dto = saveGuest(await cartService.validate(guest))
-      setCart(dto)
-      return dto
-    } catch {
-      return null
-    } finally {
-      setLoading(false)
-    }
-  }, [isCustomer, user?.id])
-
-  useEffect(() => { if (ready) refresh() }, [ready, refresh])
-
-  const guestWrite = async (mutate) => {
-    const lines = mutate(storage.get(GUEST_KEY, []))
-    storage.set(GUEST_KEY, lines)
-    const dto = lines.length ? saveGuest(await cartService.validate(lines)) : EMPTY
-    setCart(dto)
-    return dto
-  }
-
-  // Customer cart call that falls back to the guest cart if the session expired meanwhile.
-  const asCustomer = async (customerCall, guestCall) => {
-    try {
-      return await customerCall()
-    } catch (e) {
-      if (e?.status === 401) return guestCall()
-      throw e
-    }
-  }
-
-  const add = useCallback(async (product, quantity = 1) => {
-    let dto
-    const guestAdd = async () => {
-      const existing = storage.get(GUEST_KEY, []).find((l) => l.productId === product.id)
-      const max = product.maxOrderQuantity ?? product.stockQuantity ?? 99
-      if (existing && existing.quantity + quantity > Math.min(max, 99)) {
-        throw { code: 'INSUFFICIENT_STOCK', message: t('cart.limitReached', { count: existing.quantity }) }
-      }
-      return guestWrite((lines) => {
-        const l = lines.find((x) => x.productId === product.id)
-        if (l) { l.quantity += quantity; return [...lines] }
-        return [...lines, { productId: product.id, quantity, knownPrice: product.price }]
-      })
-    }
-    if (isCustomer) {
-      dto = await asCustomer(async () => { const d = await cartService.add(product.id, quantity); setCart(d); return d }, guestAdd)
-    } else {
-      dto = await guestAdd()
-    }
-    setBump((b) => b + 1)
-    setDrawer({ open: true, item: dto.items.find((i) => i.productId === product.id) || null })
-    return dto
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCustomer, t])
-
-  const update = useCallback(async (item, quantity) => {
-    const guest = () => guestWrite((lines) => lines.map((l) => (l.productId === item.productId ? { ...l, quantity } : l)))
-    if (isCustomer) return asCustomer(async () => { const dto = await cartService.update(item.itemId, quantity); setCart(dto); return dto }, guest)
-    return guest()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCustomer])
-
-  const remove = useCallback(async (item) => {
-    const guest = () => guestWrite((lines) => lines.filter((l) => l.productId !== item.productId))
-    if (isCustomer) return asCustomer(async () => { const dto = await cartService.remove(item.itemId); setCart(dto); return dto }, guest)
-    return guest()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCustomer])
-
-  const clear = useCallback(async () => {
-    storage.remove(GUEST_KEY)
-    if (isCustomer) await cartService.clear().catch(() => {})
-    setCart(EMPTY)
-  }, [isCustomer])
-
-  useEffect(() => {
-    if (!cart.warnings?.length) return
-    cart.warnings.forEach((w) => toast.info(w.message))
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cart.warnings])
-
-  const value = useMemo(() => ({
-    ...cart, loading, refresh, add, update, remove, clear, bump,
-    drawer, closeDrawer: () => setDrawer((d) => ({ ...d, open: false })),
-  }), [cart, loading, refresh, add, update, remove, clear, bump, drawer])
-
-  return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>
-}
+// Cart/checkout were removed (orders are now made on WhatsApp). Clear what older visits left in the browser.
+for (const key of ['anf.cart', 'anf.checkoutDraft']) storage.remove(key)
+storage.remove('anf.lastOrder', true)
 
 export default function AppProviders({ children }) {
   return (
@@ -265,7 +139,7 @@ export default function AppProviders({ children }) {
       <ToastProvider>
         <SettingsProvider>
           <AuthProvider>
-            <CartProvider>{children}</CartProvider>
+            {children}
           </AuthProvider>
         </SettingsProvider>
       </ToastProvider>

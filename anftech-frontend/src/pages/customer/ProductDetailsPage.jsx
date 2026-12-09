@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookX } from 'lucide-react'
 import { AvailabilityBadge, Badge, Button, EmptyState, ErrorState, Modal, Placeholder, Skeleton } from '../../components/ui'
-import { AddToCartButton, Breadcrumbs, ProductGrid, QuantitySelector } from '../../components/catalog'
+import { Breadcrumbs, ProductGrid, WhatsAppEnquiryButton } from '../../components/catalog'
 import { PageTransition, Reveal } from '../../components/motion'
 import { useApi, useDocumentTitle } from '../../hooks'
 import { productService } from '../../services/shopService'
@@ -49,7 +49,6 @@ export default function ProductDetailsPage() {
   const { slug } = useParams()
   const { data: p, loading, error, reload } = useApi(() => productService.get(slug), [slug])
   const related = useApi(() => productService.related(slug), [slug])
-  const [qty, setQty] = useState(1)
   const { t } = useI18n()
   useDocumentTitle(p?.name)
 
@@ -67,8 +66,6 @@ export default function ProductDetailsPage() {
     )
   }
 
-  const out = p.availability === 'OUT_OF_STOCK'
-  const max = Math.max(1, p.maxOrderQuantity)
   const path = [p.language.name, p.grade.name, p.subject.name, p.term?.name, p.unit && t('common.unit', { n: String(p.unit.unitNumber).padStart(2, '0') })].filter(Boolean)
 
   return (
@@ -87,19 +84,20 @@ export default function ProductDetailsPage() {
           <Badge className="bg-brand-50 text-brand">{p.type.name}</Badge>
           <h1 className="mt-3 text-[26px] font-bold sm:text-[32px]">{p.name}</h1>
           {(p.author || p.publisher) && <p className="mt-2 text-sm text-muted">{[p.author && t('product.by', { author: p.author }), p.publisher].filter(Boolean).join(' · ')}</p>}
-          <div className="mt-5 flex items-center gap-4">
-            <span className="tabular text-3xl font-bold">{formatLKR(p.price)}</span>
-            <AvailabilityBadge availability={p.availability} quantity={p.stockQuantity} className="text-sm" />
-          </div>
           <div className="mt-4 flex flex-wrap gap-1.5">
             {path.map((x) => <span key={x} className="rounded-full bg-white px-3 py-1 text-xs font-medium text-body ring-1 ring-line">{x}</span>)}
           </div>
           {p.shortDescription && <p className="mt-5 text-body">{p.shortDescription}</p>}
-          <div className="mt-6 hidden items-center gap-3 md:flex">
-            {!out && <QuantitySelector value={qty} onChange={setQty} max={max} />}
-            <AddToCartButton product={p} quantity={qty} className="h-11 flex-1 px-6 text-base sm:flex-none" />
+          {/* Price + WhatsApp enquiry (no cart or online checkout) */}
+          <div className="mt-6 rounded-xl bg-white p-5 ring-1 ring-line">
+            <p className="text-sm font-medium text-muted">{t('product.price')}</p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="tabular text-3xl font-bold text-ink">{formatLKR(p.price)}</span>
+              <AvailabilityBadge availability={p.availability} quantity={p.stockQuantity} className="text-sm" />
+            </div>
+            <WhatsAppEnquiryButton product={p} className="mt-4 hidden w-full sm:w-auto md:inline-flex" />
+            <p className="mt-3 text-sm text-muted">{t('product.whatsappHint')}</p>
           </div>
-          <p className="mt-4 text-sm text-muted">{t('product.noPayment')}</p>
           {p.description && (
             <div className="mt-8 border-t border-line pt-6">
               <h2 className="mb-2 text-lg font-semibold">{t('product.description')}</h2>
@@ -120,8 +118,7 @@ export default function ProductDetailsPage() {
       <div className="pb-safe fixed inset-x-0 bottom-16 z-30 border-t border-line bg-white/95 px-4 py-3 backdrop-blur md:hidden">
         <div className="flex items-center gap-3">
           <span className="tabular text-lg font-bold">{formatLKR(p.price)}</span>
-          {!out && <QuantitySelector size="sm" value={qty} onChange={setQty} max={max} />}
-          <AddToCartButton product={p} quantity={qty} className="ml-auto flex-1" />
+          <WhatsAppEnquiryButton product={p} size="md" className="ml-auto flex-1" />
         </div>
       </div>
     </PageTransition>

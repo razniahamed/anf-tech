@@ -4,7 +4,7 @@
  *
  *   const { t, lang, setLang } = useI18n()
  *   t('nav.home')                         → "Home" / "முகப்பு" / "මුල් පිටුව"
- *   t('cart.removed', { name })           → "{name}" placeholders are filled in
+ *   t('product.by', { author })           → "{author}" placeholders are filled in
  *   t('common.items', { count })          → uses "items_one" when count === 1 and that key exists
  *   tx(settings['business.tagline'], 'footer.tagline')
  *                                         → text an admin typed in Settings (stored in one language) is shown
@@ -20,9 +20,10 @@ import en from './translations/en'
 import ta from './translations/ta'
 import si from './translations/si'
 
+// display order of the language options (Tamil · English · Sinhala); English stays the default
 export const LANGUAGES = [
-  { code: 'en', short: 'EN', nativeName: 'English', englishName: 'English' },
   { code: 'ta', short: 'TA', nativeName: 'தமிழ்', englishName: 'Tamil' },
+  { code: 'en', short: 'EN', nativeName: 'English', englishName: 'English' },
   { code: 'si', short: 'SI', nativeName: 'සිංහල', englishName: 'Sinhala' },
 ]
 const DICTIONARIES = { en, ta, si }

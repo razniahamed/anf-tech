@@ -16,16 +16,11 @@ const TermSelectPage = lazy(() => BrowsePages().then((m) => ({ default: m.TermSe
 const MaterialsPage = lazy(() => import('../pages/customer/browse/MaterialsPage'))
 const SearchPage = lazy(() => import('../pages/customer/SearchPage'))
 const ProductDetailsPage = lazy(() => import('../pages/customer/ProductDetailsPage'))
-const CartPage = lazy(() => import('../pages/customer/CartPage'))
-const CheckoutPage = lazy(() => import('../pages/customer/CheckoutPage'))
-const OrderConfirmationPage = lazy(() => import('../pages/customer/OrderConfirmationPage'))
 const AuthPages = () => import('../pages/customer/auth/AuthPages')
 const LoginPage = lazy(() => AuthPages().then((m) => ({ default: m.LoginPage })))
 const SignupPage = lazy(() => AuthPages().then((m) => ({ default: m.SignupPage })))
 const AccountPages = () => import('../pages/customer/account/AccountPages')
 const AccountPage = lazy(() => AccountPages().then((m) => ({ default: m.AccountPage })))
-const MyOrdersPage = lazy(() => AccountPages().then((m) => ({ default: m.MyOrdersPage })))
-const MyOrderDetailsPage = lazy(() => AccountPages().then((m) => ({ default: m.MyOrderDetailsPage })))
 const ContentPages = () => import('../pages/customer/ContentPages')
 const AboutPage = lazy(() => ContentPages().then((m) => ({ default: m.AboutPage })))
 const ContactPage = lazy(() => ContentPages().then((m) => ({ default: m.ContactPage })))
@@ -78,17 +73,17 @@ const router = createBrowserRouter([
       { path: 'browse/:language/:grade/:subject/:term', element: page(MaterialsPage) },
       { path: 'search', element: page(SearchPage) },
       { path: 'products/:slug', element: page(ProductDetailsPage) },
-      { path: 'cart', element: page(CartPage) },
-      { path: 'checkout', element: page(CheckoutPage) },
-      { path: 'order-confirmation', element: page(OrderConfirmationPage) },
+      // the shopping cart and online checkout were removed – old links go to the homepage
+      { path: 'cart', element: <Navigate to="/" replace /> },
+      { path: 'checkout', element: <Navigate to="/" replace /> },
+      { path: 'order-confirmation', element: <Navigate to="/" replace /> },
       { path: 'about', element: page(AboutPage) },
       { path: 'contact', element: page(ContactPage) },
       {
         element: <RequireCustomer />,
         children: [
           { path: 'account', element: page(AccountPage) },
-          { path: 'account/orders', element: page(MyOrdersPage) },
-          { path: 'account/orders/:orderNumber', element: page(MyOrderDetailsPage) },
+          { path: 'account/orders/*', element: <Navigate to="/account" replace /> },
         ],
       },
       { path: '*', element: page(NotFoundPage) },
