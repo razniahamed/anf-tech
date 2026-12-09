@@ -1,0 +1,23 @@
+# Local development profile (active by default).
+# Loads sample catalogue data and enables Swagger UI at http://localhost:8080/swagger-ui.html
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev-data
+  jpa:
+    show-sql: false
+
+app:
+  bootstrap-admin:
+    # Development-only fallback. Override with env vars; never use these in production.
+    email: ${ANF_ADMIN_EMAIL:admin@anftech.local}
+    password: ${ANF_ADMIN_PASSWORD:Admin12345}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.anftech: DEBUG

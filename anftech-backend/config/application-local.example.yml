@@ -1,0 +1,5 @@
+# Copy to application-local.yml and fill in. This file is safe to commit.
+spring:
+  datasource:
+    username: anftech_app
+    password: "change-me"

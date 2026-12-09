@@ -1,0 +1,6 @@
+target/
+uploads/
+config/application-local.yml
+.idea/
+*.iml
+.vscode/

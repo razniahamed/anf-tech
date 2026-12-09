@@ -1,0 +1,13 @@
+# Production profile: run with SPRING_PROFILES_ACTIVE=prod
+# Required env vars: DB_URL, DB_USERNAME, DB_PASSWORD, APP_UPLOAD_DIR,
+#                    ANF_ADMIN_EMAIL / ANF_ADMIN_PASSWORD (first start only)
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+  forward-headers-strategy: native
+
+logging:
+  level:
+    root: INFO
