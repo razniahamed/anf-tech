@@ -26,7 +26,9 @@ spring:
       max-request-size: 45MB
 
 server:
-  port: 8080
+  # Render (and most PaaS hosts) inject PORT; bind on all interfaces so the platform proxy can reach us.
+  port: ${PORT:8080}
+  address: ${SERVER_ADDRESS:0.0.0.0}
   servlet:
     session:
       timeout: 30m

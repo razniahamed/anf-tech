@@ -1,0 +1,18 @@
+# Build output and local data – never baked into the image
+target/
+uploads/
+
+# Local machine secrets (DB password etc.)
+config/
+
+# Tooling / editor files
+.mvn/
+mvnw
+mvnw.cmd
+.idea/
+*.iml
+.vscode/
+.git/
+.gitignore
+Dockerfile
+.dockerignore

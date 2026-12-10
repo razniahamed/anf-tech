@@ -1,6 +1,17 @@
-# Production profile: run with SPRING_PROFILES_ACTIVE=prod
-# Required env vars: DB_URL, DB_USERNAME, DB_PASSWORD, APP_UPLOAD_DIR,
-#                    ANF_ADMIN_EMAIL / ANF_ADMIN_PASSWORD (first start only)
+# Production profile: run with SPRING_PROFILES_ACTIVE=prod (the Docker image sets this by default).
+# Required env vars: DB_URL, DB_USERNAME, DB_PASSWORD
+# Recommended:       APP_UPLOAD_DIR (on a persistent disk), APP_CORS_ORIGINS
+# First start only:  ANF_ADMIN_EMAIL / ANF_ADMIN_PASSWORD (creates the first SUPER_ADMIN if none exists)
+spring:
+  # No localhost fallbacks in production: a missing variable fails fast at startup.
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      # small pool: hosted MySQL plans usually cap connections
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+
 server:
   servlet:
     session:
