@@ -92,7 +92,7 @@ export function SubjectSelectPage() {
   const { data, loading, error, reload } = useApi(() => catalogService.subjects(language, grade), [language, grade])
   const langs = useApi(() => catalogService.languages(), [])
   const langName = langs.data?.find((l) => l.slug === language)?.name || unslug(language)
-  const grid = 'grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4'
+  const grid = 'grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5'
   return (
     <BrowseShell step={2} title={t('browse.chooseSubject')} text={t('browse.subjectText')} back={paths.browse(language)}
       crumbs={[{ label: langName, to: paths.browse(language) }, { label: unslug(grade) }]}>

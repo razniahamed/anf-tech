@@ -61,7 +61,7 @@ export function ContactPage() {
         <h1 className="mt-2 text-[32px] font-extrabold tracking-tight sm:text-[48px]">{t('content.contactDocTitle')}</h1>
         <p className="mx-auto mt-3 max-w-xl text-base text-body sm:text-[17px]">{t('content.contactSubtitle')}</p>
       </PageHeaderBand>
-      <PageTransition className="container-page max-w-6xl pt-12">
+      <PageTransition className="container-page max-w-7xl pt-12">
         <ContactDetails />
         {s['contact.map_embed_url'] && (
           <iframe title={t('content.map')} src={s['contact.map_embed_url']} className="mt-8 h-96 w-full rounded-3xl border-0 ring-1 ring-line" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />

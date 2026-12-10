@@ -90,8 +90,8 @@ function Header() {
 
   return (
     <motion.header animate={{ y: hidden ? '-100%' : 0 }} transition={{ duration: 0.25, ease: ease.out }}
-      className={cx('sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300',
-        scrolled ? 'border-line/80 bg-surface/80 shadow-[0_8px_30px_-12px_rgba(11,16,32,0.12)] backdrop-blur-xl backdrop-saturate-150' : 'border-transparent bg-surface')}>
+      className={cx('site-header sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300',
+        scrolled ? 'border-white/10 bg-navy/90 shadow-[0_10px_30px_-12px_rgba(7,11,26,0.55)] backdrop-blur-xl backdrop-saturate-150' : 'border-white/[0.06] bg-navy')}>
       <div className="container-page flex h-16 items-center gap-3 lg:h-[72px] lg:gap-6">
         <Link to="/" className="shrink-0 rounded-lg" aria-label={t('nav.homeAria')}>
           <Logo priority className="w-[74px] lg:w-[84px]" />

@@ -90,7 +90,7 @@ function AdminShell() {
             </button>
           </div>
         </header>
-        <main className="mx-auto max-w-7xl p-4 sm:p-6">
+        <main className="mx-auto max-w-[1800px] p-4 sm:p-6 xl:p-8">
           <ErrorBoundary key={location.pathname}><Outlet /></ErrorBoundary>
         </main>
       </div>

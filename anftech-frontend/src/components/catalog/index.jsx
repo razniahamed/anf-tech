@@ -175,7 +175,7 @@ export function SelectionCard({ to, title, subtitle, meta, image, icon, index = 
   let inner
   if (variant === 'medium') {
     inner = (
-      <div style={accStyle} className={cx(cardBase, 'min-h-52 flex-col p-6 sm:p-7', !disabled && 'hover:-translate-y-1 hover:shadow-lift hover:ring-[var(--acc)]/40')}>
+      <div style={accStyle} className={cx(cardBase, 'min-h-52 flex-col p-6 sm:p-7 lg:min-h-64 lg:p-8', !disabled && 'hover:-translate-y-1 hover:shadow-lift hover:ring-[var(--acc)]/40')}>
         <span className="absolute inset-x-0 top-0 z-10 h-1 bg-[var(--acc)] opacity-80" aria-hidden />
         <span className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--acc)]/10 dark:bg-[var(--acc)]/15 transition duration-500 group-hover:scale-110" aria-hidden />
         <span className="pointer-events-none absolute -right-3 top-3 whitespace-nowrap font-display text-[72px] font-extrabold leading-none text-[var(--acc)] opacity-[0.12] transition duration-500 group-hover:-translate-x-2 group-hover:opacity-20 sm:text-[80px]" aria-hidden>
@@ -186,8 +186,8 @@ export function SelectionCard({ to, title, subtitle, meta, image, icon, index = 
           : <span className="relative flex size-12 items-center justify-center rounded-xl bg-[var(--acc)] font-display text-lg font-bold text-white shadow-[0_10px_20px_-8px_var(--acc)]">{icon}</span>}
         <div className="relative mt-auto flex items-end justify-between gap-4 pt-10">
           <div>
-            <h3 className="text-xl font-bold leading-snug">{title}</h3>
-            {subtitle && subtitle !== title && <p className="mt-1 text-[15px] text-body">{subtitle}</p>}
+            <h3 className="text-xl font-bold leading-snug lg:text-2xl">{title}</h3>
+            {subtitle && subtitle !== title && <p className="mt-1 text-[15px] text-body lg:text-base">{subtitle}</p>}
             {meta && <p className="mt-1 text-sm text-muted">{meta}</p>}
           </div>
           <CardArrow />
@@ -307,7 +307,7 @@ export function ProductCard({ product, index = 0 }) {
   )
 }
 
-const GRID = 'grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4'
+const GRID = 'grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5'
 export function ProductGrid({ products, loading, count = 8, className }) {
   if (loading) {
     return (

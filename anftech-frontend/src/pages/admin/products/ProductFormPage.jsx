@@ -162,7 +162,7 @@ export default function ProductFormPage() {
         </Section>
       </div>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:left-60">
-        <div className="mx-auto flex max-w-7xl items-center justify-end gap-2 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1800px] items-center justify-end gap-2 px-4 py-3 sm:px-6">
           {dirty && <span className="mr-auto text-sm text-warning">Unsaved changes</span>}
           <Button type="button" variant="ghost" onClick={() => navigate(paths.admin.products)}>Cancel</Button>
           <Button type="submit" loading={saving} icon={saved ? Check : undefined} className={saved ? 'bg-success hover:bg-success' : ''}>{saved ? 'Saved' : isNew ? 'Create product' : 'Save changes'}</Button>
