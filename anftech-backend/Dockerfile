@@ -7,6 +7,9 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
 
+# use Google's Maven Central mirror (avoids 429 rate limits)
+COPY settings.xml /root/.m2/settings.xml
+
 # dependencies first, so they stay cached until pom.xml changes
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
