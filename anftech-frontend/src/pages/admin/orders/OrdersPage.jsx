@@ -33,7 +33,7 @@ export default function OrdersPage() {
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
         {ORDER_STATUSES.map((s) => (
           <button key={s} onClick={() => toggle(s)}
-            className={cx('h-9 shrink-0 rounded-full px-3 text-sm font-medium ring-1 transition', statuses.includes(s) ? 'bg-brand text-white ring-brand' : 'bg-white ring-line hover:ring-brand-bright')}>
+            className={cx('h-9 shrink-0 rounded-full px-3 text-sm font-medium ring-1 transition', statuses.includes(s) ? 'bg-brand text-white ring-brand' : 'bg-surface ring-line hover:ring-brand-bright')}>
             {ORDER_STATUS[s].label}
           </button>
         ))}

@@ -19,6 +19,7 @@ export default {
     unit: 'Unit {n}',
   },
 
+  theme: { label: 'Appearance', light: 'Light', dark: 'Dark', toDark: 'Switch to dark mode', toLight: 'Switch to light mode' },
   language: {
     label: 'Language',
     choose: 'Choose language',
@@ -48,14 +49,44 @@ export default {
     whatsappText: 'Send us the book name on WhatsApp – we’ll reply with availability, price and delivery details.',
     chatWithUs: 'Chat with us',
     rights: 'All rights reserved.',
+    ctaTitle: 'Can’t find the book you need?',
+    ctaText: 'Send us the medium, grade and subject on WhatsApp – we’ll help you find it.',
   },
 
   home: {
     docTitle: 'Free Educational Services',
     heroTitle: 'Free Educational Services for Everyone',
     heroSubtitle: 'We provide free educational resources, study materials, model papers, and past papers for students from Grade 1 to Grade 13. Our goal is to make quality educational resources available to every student.',
+    whatsappPrompt: 'Need a book, model paper or past paper? Message us on WhatsApp – we’re happy to help.',
+    whatsappCta: 'Chat with us on WhatsApp',
     sectionMedium: 'Choose your medium',
     sectionContact: 'Contact details',
+    eyebrow: 'Grades 1–13 · Tamil, Sinhala & English medium',
+    ctaBrowse: 'Browse books',
+    ctaExplore: 'Explore learning resources',
+    factMediums: '3 mediums',
+    factMediumsSub: 'Tamil · Sinhala · English',
+    factGrades: 'Grades 1–13',
+    factGradesSub: 'Primary to A/L',
+    factTerms: 'Terms 1–3',
+    factTermsSub: 'Units, model & past papers',
+    chipModel: 'Model papers',
+    chipPast: 'Past papers',
+    chipWhatsapp: 'Enquire on WhatsApp in seconds',
+    mediumEyebrow: 'Start here',
+    mediumText: 'Pick the medium you study in to see grades, subjects and terms made for you.',
+    howEyebrow: 'How it works',
+    howTitle: 'Find the right paper in four steps',
+    howText: 'Every book is organised the way your school year is – so you always know where to look.',
+    how1Title: 'Choose your medium',
+    how1Text: 'Tamil, Sinhala or English medium.',
+    how2Title: 'Pick your grade',
+    how2Text: 'Every grade from 1 to 13.',
+    how3Title: 'Subject & term',
+    how3Text: 'Open units, model papers and past papers for the term.',
+    how4Title: 'Enquire on WhatsApp',
+    how4Text: 'One tap sends us the book name and price.',
+    contactEyebrow: 'Get in touch',
   },
 
   browse: {
@@ -74,6 +105,10 @@ export default {
     noSubjectsTitle: 'No subjects yet',
     noSubjectsText: 'Materials for this grade are coming soon.',
     allTerms: 'All terms / General',
+    mediumText: 'Start with the medium you study in.',
+    gradeText: 'Select your grade to see its subjects.',
+    subjectText: 'Choose a subject – the number shows how many items are available.',
+    termText: 'Pick a term to open its units and papers.',
   },
 
   materials: {
@@ -109,6 +144,7 @@ export default {
     maxPrice: 'Max price',
     noResultsTitle: 'No matching materials',
     noResultsText: 'Try fewer words, check the spelling, or browse by medium and grade instead.',
+    subtitle: 'Search every medium, grade and subject, then narrow it down with filters.',
   },
 
   product: {
@@ -122,6 +158,14 @@ export default {
     whatsappHint: 'Tap the button to send us this book’s name and price on WhatsApp – we’ll reply with availability and delivery details.',
     description: 'Description',
     related: 'Related materials',
+    details: 'Book details',
+    subject: 'Subject',
+    term: 'Term',
+    unitLabel: 'Unit',
+    author: 'Author',
+    publisher: 'Publisher',
+    trustReply: 'Quick reply on WhatsApp',
+    trustDelivery: 'Island-wide delivery',
   },
 
   stock: {

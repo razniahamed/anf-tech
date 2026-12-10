@@ -1,35 +1,103 @@
 @import "tailwindcss";
 
-/* Brand tokens (08 §2) – blue + black + white from the ANF TECH badge */
+/* dark mode is switched by the .dark class on <html> (see components/theme) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * ANF TECH design tokens.
+ * Palette taken from the badge: deep logo blue + electric ring blue, a near-black navy core
+ * and white. Neutrals are cool-tinted so they sit well beside the blue.
+ */
 @theme {
-  --color-brand: #0c2c9e;
-  --color-brand-bright: #1749e8;
-  --color-brand-50: #eef2fe;
-  --color-brand-100: #dbe4fd;
-  --color-ink: #000000;
+  --color-brand: #1238c4;          /* logo blue – primary actions, links */
+  --color-brand-bright: #2b5cff;   /* ring highlight – hover, focus, indicators */
+  --color-brand-deep: #0a2287;
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dde6ff;
+  --color-brand-200: #bccdff;
+  --color-navy: #070b1a;           /* badge core – dark sections, footer */
+  --color-navy-800: #0e1530;
+  --color-navy-700: #18213f;
+  --color-accent: #f0b429;         /* used sparingly: small highlights only */
+  --color-ink: #0b1020;            /* headings + primary text */
+  --color-body: #3a4256;
+  --color-muted: #667085;
   --color-paper: #ffffff;
-  --color-mist: #f7f7f7;
-  --color-line: #e5e7eb;
-  --color-muted: #6b7280;
-  --color-body: #374151;
+  --color-surface: #ffffff;        /* cards, header, inputs – dark navy in dark mode */
+  --color-mist: #f5f6f9;
+  --color-line: #e6e8ef;
   --color-success: #15803d;
   --color-warning: #b45309;
   --color-danger: #b91c1c;
 
   --font-sans: "Inter", "Noto Sans Tamil", "Noto Sans Sinhala", system-ui, sans-serif;
-  --font-display: "Poppins", "Noto Sans Tamil", "Noto Sans Sinhala", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Tamil", "Noto Sans Sinhala", system-ui, sans-serif;
 
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-soft: cubic-bezier(0.7, 0, 0.84, 0);
 
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --shadow-lift: 0 8px 24px rgba(12, 44, 158, 0.12);
+  --shadow-card: 0 1px 2px rgba(11, 16, 32, 0.04), 0 1px 3px rgba(11, 16, 32, 0.06);
+  --shadow-lift: 0 12px 32px -8px rgba(18, 56, 196, 0.18), 0 4px 12px -4px rgba(11, 16, 32, 0.08);
+  --shadow-float: 0 30px 60px -20px rgba(7, 11, 26, 0.35), 0 12px 24px -12px rgba(7, 11, 26, 0.25);
 
   --animate-shimmer: shimmer 1.4s infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 10s ease-in-out infinite;
+  --animate-drift: drift 18s ease-in-out infinite;
   @keyframes shimmer {
     100% { transform: translateX(100%); }
   }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes drift {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-3%, 2%, 0) scale(1.06); }
+  }
 }
+
+/* ---------------------------------------------------------------- dark mode
+ * Same brand blue, a deep navy canvas from the badge core, and softened text.
+ * Overriding the tokens re-colours every bg-surface / bg-mist / text-ink / ring-line utility. */
+.dark {
+  --color-surface: #0e1428;
+  --color-paper: #0e1428;
+  --color-mist: #070b18;
+  --color-line: #222a43;
+  --color-ink: #eef1f8;
+  --color-body: #c3c9d8;
+  --color-muted: #8b94aa;
+  --color-brand: #3561ff;
+  --color-brand-bright: #5b83ff;
+  --color-brand-deep: #2347d6;
+  --color-brand-50: rgb(53 97 255 / 0.14);
+  --color-brand-100: rgb(53 97 255 / 0.24);
+  --color-brand-200: rgb(91 131 255 / 0.45);
+  --color-navy: #0b1124;
+  --color-navy-800: #121a36;
+  --color-success: #3ecf8e;
+  --color-warning: #f5b544;
+  --color-danger: #f87171;
+  --color-gray-100: #1a2239;
+  --color-gray-300: #39445f;
+  --color-gray-400: #6b7591;
+  --color-gray-700: #c3c9d8;
+  --color-green-50: rgb(31 168 85 / 0.15);
+  --color-red-50: rgb(248 113 113 / 0.12);
+  --color-amber-50: rgb(245 158 11 / 0.14);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  --shadow-lift: 0 16px 36px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(91, 131, 255, 0.18);
+  --shadow-float: 0 30px 60px -20px rgba(0, 0, 0, 0.7), 0 12px 24px -12px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+.dark .bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(120, 150, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 150, 255, 0.07) 1px, transparent 1px);
+}
+/* smooth colour change when switching modes (not on first load) */
+html.theme-anim, html.theme-anim * { transition: background-color 0.3s ease, border-color 0.3s ease, color 0.2s ease !important; }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -37,12 +105,14 @@
     @apply bg-mist text-ink font-sans antialiased;
     font-size: 15px;
     line-height: 1.6;
+    font-feature-settings: "cv11", "ss01";
   }
-  h1, h2, h3, h4 { @apply font-display text-ink; line-height: 1.25; }
+  h1, h2, h3, h4 { @apply font-display text-ink; line-height: 1.2; letter-spacing: -0.015em; }
   :lang(ta), :lang(si) { line-height: 1.75; }
   /* headings: tighter than body text, but tall enough for Tamil/Sinhala vowel signs */
-  :lang(ta) :is(h1, h2, h3, h4), :lang(si) :is(h1, h2, h3, h4) { line-height: 1.4; }
+  :lang(ta) :is(h1, h2, h3, h4), :lang(si) :is(h1, h2, h3, h4) { line-height: 1.4; letter-spacing: 0; }
   :focus-visible { outline: 2px solid var(--color-brand-bright); outline-offset: 2px; }
+  ::selection { background: var(--color-brand-100); color: var(--color-ink); }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
 }
@@ -54,6 +124,25 @@
 
 @layer utilities {
   .tabular { font-variant-numeric: tabular-nums; }
-  .container-page { @apply mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16; }
+  .container-page { @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10; }
   .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+  /* small uppercase label above section titles */
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-brand; }
+  /* faint blueprint grid used behind hero / page headers */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(18, 56, 196, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(18, 56, 196, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .bg-grid-dark {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .mask-fade-b { mask-image: linear-gradient(to bottom, black 55%, transparent); }
+  .mask-radial { mask-image: radial-gradient(ellipse at center, black 35%, transparent 75%); }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }

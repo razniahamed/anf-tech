@@ -1,14 +1,17 @@
 import { Component, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
-import { BookOpen, Home, Mail, MapPin, Menu, MessageCircle, Phone, Search, User, X } from 'lucide-react'
+import { ease } from '../utils/motion'
+import { ArrowRight, ArrowUpRight, BookOpen, Home, Mail, MapPin, Menu, MessageCircle, Phone, Search, User, X } from 'lucide-react'
 import { Button, Drawer, ErrorState, Logo } from '../components/ui'
+import { Magnetic, Reveal } from '../components/motion'
 import { SearchBar } from '../components/catalog'
 import { useAuth, useSettings } from '../context/AppProviders'
 import { paths } from '../routes/paths'
 import { cx, formatPhone, telHref, whatsappHref } from '../utils'
 import StudentEnquiryPopup from '../components/enquiry/StudentEnquiryPopup'
 import LanguageSwitcher from '../components/i18n/LanguageSwitcher'
+import { ThemeToggle } from '../components/theme'
 import { useI18n } from '../i18n'
 
 // labels are translation keys (src/i18n/translations)
@@ -29,17 +32,53 @@ export class ErrorBoundary extends Component {
   }
 }
 
+/** Slim contact strip above the header (tablet/desktop): phone, email, WhatsApp from Admin → Settings. */
+function ContactStrip() {
+  const s = useSettings()
+  const { t } = useI18n()
+  const wa = s['contact.whatsapp_number']
+  const link = 'flex items-center gap-1.5 text-white/70 transition hover:text-white'
+  return (
+    <div className="hidden bg-navy text-[12.5px] md:block">
+      <div className="container-page flex h-9 items-center justify-between gap-6">
+        <div className="flex min-w-0 items-center gap-5">
+          {s['contact.phone'] && <a href={telHref(s['contact.phone'])} className={link}><Phone className="size-3.5" aria-hidden />{formatPhone(s['contact.phone'])}</a>}
+          {s['contact.email'] && <a href={`mailto:${s['contact.email']}`} className={link}><Mail className="size-3.5" aria-hidden />{s['contact.email']}</a>}
+          {s['contact.address'] && <span className="hidden min-w-0 items-center gap-1.5 truncate text-white/50 xl:flex"><MapPin className="size-3.5 shrink-0" aria-hidden /><span className="truncate">{s['contact.address']}</span></span>}
+        </div>
+        {wa && (
+          <a href={whatsappHref(wa)} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-1.5 font-semibold text-white transition hover:text-[#5ee08f]">
+            <span className="relative flex size-2"><span className="absolute inset-0 animate-ping rounded-full bg-[#25d366] opacity-60" /><span className="relative size-2 rounded-full bg-[#25d366]" /></span>
+            {t('footer.chatWithUs')} · WhatsApp
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** Thin progress line that sweeps across the top on every route change. */
+function RouteProgress() {
+  const { pathname } = useLocation()
+  return (
+    <motion.span key={pathname} className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-brand-bright"
+      initial={{ scaleX: 0, opacity: 1 }} animate={{ scaleX: 1, opacity: 0 }}
+      transition={{ scaleX: { duration: 0.6, ease: ease.out }, opacity: { duration: 0.3, delay: 0.5 } }} aria-hidden />
+  )
+}
+
 function Header() {
   const { user, isCustomer, isAdmin } = useAuth()
   const { t } = useI18n()
+  const s = useSettings()
   const [menu, setMenu] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [compact, setCompact] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const { scrollY } = useScroll()
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0
-    setCompact(y > 24)
+    setScrolled(y > 8)
     setHidden(window.innerWidth < 768 && y > 160 && y > prev + 4)
     if (y < prev - 4) setHidden(false)
   })
@@ -47,70 +86,79 @@ function Header() {
   useEffect(() => { setMenu(false); setSearchOpen(false) }, [location.pathname])
 
   const accountLink = isCustomer ? paths.account : isAdmin ? paths.admin.dashboard : paths.login()
+  const wa = s['contact.whatsapp_number']
 
   return (
-    <motion.header animate={{ y: hidden ? '-100%' : 0 }} transition={{ duration: 0.22 }}
-      className={cx('sticky top-0 z-40 text-white transition-[background-color,backdrop-filter] duration-200',
-        compact ? 'bg-black/90 backdrop-blur-md' : 'bg-black')}>
-      <div className={cx('container-page flex items-center gap-4 transition-[height] duration-200 lg:gap-6 xl:gap-10', compact ? 'h-[64px] md:h-[68px] lg:h-[72px]' : 'h-[68px] md:h-[76px] lg:h-[80px]')}>
-        <Link to="/" className="shrink-0" aria-label={t('nav.homeAria')}>
-          <Logo priority className={cx('transition-[width] duration-200 ease-out',
-            compact ? 'w-[84px] md:w-[90px] lg:w-[96px]' : 'w-[88px] md:w-[96px] lg:w-[104px]')} />
+    <motion.header animate={{ y: hidden ? '-100%' : 0 }} transition={{ duration: 0.25, ease: ease.out }}
+      className={cx('sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300',
+        scrolled ? 'border-line/80 bg-surface/80 shadow-[0_8px_30px_-12px_rgba(11,16,32,0.12)] backdrop-blur-xl backdrop-saturate-150' : 'border-transparent bg-surface')}>
+      <div className="container-page flex h-16 items-center gap-3 lg:h-[72px] lg:gap-6">
+        <Link to="/" className="shrink-0 rounded-lg" aria-label={t('nav.homeAria')}>
+          <Logo priority className="w-[74px] lg:w-[84px]" />
         </Link>
-        <nav className="hidden shrink-0 items-center gap-1 lg:flex xl:gap-2" aria-label="Main">
+        <nav className="hidden shrink-0 items-center gap-0.5 lg:flex" aria-label="Main">
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end}
-              className={({ isActive }) => cx('relative whitespace-nowrap px-3 py-2 text-sm font-medium text-white/85 transition hover:text-white', isActive && 'text-white')}>
+              className={({ isActive }) => cx('relative whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200', isActive ? 'text-ink' : 'text-muted hover:text-ink')}>
               {({ isActive }) => (<>
-                {t(n.label)}
-                {isActive && <motion.span layoutId="nav-ind" className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-brand-bright" />}
+                {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-mist ring-1 ring-line/70" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+                <span className="relative">{t(n.label)}</span>
               </>)}
             </NavLink>
           ))}
         </nav>
         {/* inline search where it fits; on phones and on 1024–1279px (full menu shown) it opens below the header */}
         <div className="hidden min-w-0 flex-1 justify-center md:flex lg:hidden xl:flex">
-          <SearchBar dark className="w-full max-w-md xl:max-w-xl 2xl:max-w-2xl" />
+          <SearchBar tone="header" shortcut className="w-full max-w-md xl:max-w-lg" />
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0 lg:ml-auto lg:gap-2 xl:ml-0">
-          <button className="flex size-11 items-center justify-center rounded-lg hover:bg-white/10 md:hidden lg:flex xl:hidden" aria-label={t('nav.search')}
-            onClick={() => setSearchOpen((v) => !v)}><Search className="size-5" /></button>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-0 lg:ml-auto lg:gap-2 xl:ml-0">
+          <button className="flex size-10 items-center justify-center rounded-full text-ink transition hover:bg-mist md:hidden lg:flex xl:hidden" aria-label={t('nav.search')}
+            aria-expanded={searchOpen} onClick={() => setSearchOpen((v) => !v)}>{searchOpen ? <X className="size-5" /> : <Search className="size-5" />}</button>
+          <ThemeToggle />
           <LanguageSwitcher />
-          <Link to={accountLink} className="hidden h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium hover:bg-white/10 sm:flex">
-            <User className="size-5" />{user ? user.fullName.split(' ')[0] : t('nav.login')}
+          <Link to={accountLink} className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold text-ink ring-1 ring-line transition hover:bg-mist sm:flex">
+            <User className="size-4" />{user ? user.fullName.split(' ')[0] : t('nav.login')}
           </Link>
-          <button className="flex size-11 items-center justify-center rounded-lg hover:bg-white/10 lg:hidden" aria-label={t('nav.openMenu')}
+          <button className="flex size-10 items-center justify-center rounded-full text-ink transition hover:bg-mist lg:hidden" aria-label={t('nav.openMenu')}
             onClick={() => setMenu(true)}><Menu className="size-5" /></button>
         </div>
       </div>
       <AnimatePresence>
         {searchOpen && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-            className="container-page pb-3 md:hidden lg:block xl:hidden">
-            <SearchBar dark autoFocus onDone={() => setSearchOpen(false)} />
+            transition={{ duration: 0.25, ease: ease.out }} className="container-page md:hidden lg:block xl:hidden">
+            <div className="pb-3"><SearchBar tone="header" autoFocus onDone={() => setSearchOpen(false)} /></div>
           </motion.div>
         )}
       </AnimatePresence>
-      <Drawer open={menu} onClose={() => setMenu(false)} side="right" className="bg-black text-white">
-        <div className="flex items-center justify-between p-4">
-          <Logo className="w-[96px]" />
-          <button onClick={() => setMenu(false)} className="flex size-11 items-center justify-center rounded-lg hover:bg-white/10" aria-label={t('nav.closeMenu')}><X /></button>
+      <Drawer open={menu} onClose={() => setMenu(false)} side="right" className="bg-surface">
+        <div className="flex items-center justify-between px-5 py-4">
+          <Logo className="w-[80px]" />
+          <button onClick={() => setMenu(false)} className="flex size-10 items-center justify-center rounded-full ring-1 ring-line transition hover:bg-mist" aria-label={t('nav.closeMenu')}><X className="size-5" /></button>
         </div>
-        <nav className="flex flex-col px-2" aria-label="Mobile">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end}
-              className={({ isActive }) => cx('rounded-lg border-l-4 px-4 py-3 text-base font-medium', isActive ? 'border-brand-bright bg-white/10' : 'border-transparent text-white/85')}>
-              {t(n.label)}
-            </NavLink>
+        <motion.nav className="flex flex-col px-3 pt-2" aria-label="Mobile" initial="hidden" animate="show"
+          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.1 } } }}>
+          {[...NAV, { to: accountLink, label: user ? 'nav.myAccount' : 'nav.loginSignup' }].map((n) => (
+            <motion.div key={n.label} variants={{ hidden: { opacity: 0, x: 24 }, show: { opacity: 1, x: 0, transition: { duration: 0.4, ease: ease.out } } }}>
+              <NavLink to={n.to} end={n.end}
+                className={({ isActive }) => cx('flex items-center justify-between rounded-2xl px-4 py-3.5 font-display text-[19px] font-semibold transition', isActive ? 'bg-brand-50 text-brand' : 'text-ink hover:bg-mist')}>
+                {t(n.label)}<ArrowRight className="size-4 opacity-40" />
+              </NavLink>
+            </motion.div>
           ))}
-          <NavLink to={accountLink} className="rounded-lg border-l-4 border-transparent px-4 py-3 text-base font-medium text-white/85">
-            {user ? t('nav.myAccount') : t('nav.loginSignup')}
-          </NavLink>
-        </nav>
-        <div className="mt-6 border-t border-white/10 px-4 pt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">{t('language.label')}</p>
-          <LanguageSwitcher full />
+        </motion.nav>
+        <div className="mx-5 mt-6 border-t border-line pt-5">
+          <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('language.label')}</p>
+          <LanguageSwitcher full id="drawer-lang" />
+          <p className="mb-2.5 mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('theme.label')}</p>
+          <ThemeToggle full />
         </div>
+        {wa && (
+          <div className="mx-5 mt-6">
+            <Button as="a" href={whatsappHref(wa)} target="_blank" rel="noopener noreferrer" variant="whatsapp" icon={MessageCircle} className="w-full">{t('footer.chatWithUs')}</Button>
+            {s['contact.phone'] && <a href={telHref(s['contact.phone'])} className="mt-3 flex items-center justify-center gap-2 text-sm font-medium text-muted"><Phone className="size-4" />{formatPhone(s['contact.phone'])}</a>}
+          </div>
+        )}
       </Drawer>
     </motion.header>
   )
@@ -122,48 +170,76 @@ function Footer() {
   const wa = s['contact.whatsapp_number']
   const socials = [['social.facebook', 'Facebook'], ['social.instagram', 'Instagram'], ['social.youtube', 'YouTube'], ['social.tiktok', 'TikTok']]
     .filter(([k]) => s[k])
-  const heading = 'mb-3 text-sm font-semibold uppercase tracking-wide text-white'
+  const heading = 'mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45'
+  const link = 'text-[15px] text-white/75 transition hover:text-white'
   return (
-    <footer className="mt-16 bg-black pb-24 text-center text-white/80 md:pb-0">
-      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex flex-col items-center">
-          <Logo className="w-[150px] lg:w-[170px]" />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed">{tx(s['business.tagline'], 'footer.tagline')}</p>
+    <footer className="relative mt-24 overflow-hidden bg-navy pb-24 text-white md:pb-0">
+      <div className="bg-grid-dark mask-radial pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-brand/30 blur-[120px]" aria-hidden />
+      {/* call to action */}
+      {wa && (
+        <Reveal className="container-page relative pt-16 sm:pt-20">
+          <div className="flex flex-col items-center justify-between gap-8 rounded-3xl bg-white/[0.04] px-6 py-10 text-center ring-1 ring-white/10 sm:px-10 lg:flex-row lg:text-left">
+            <div className="max-w-xl">
+              <h2 className="font-display text-[26px] font-bold leading-tight text-white sm:text-[32px]">{t('footer.ctaTitle')}</h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-white/65">{t('footer.ctaText')}</p>
+            </div>
+            <Magnetic>
+              <Button as="a" href={whatsappHref(wa)} target="_blank" rel="noopener noreferrer" size="xl" variant="whatsapp" icon={MessageCircle} className="rounded-full">
+                {t('footer.chatWithUs')}
+              </Button>
+            </Magnetic>
+          </div>
+        </Reveal>
+      )}
+      <div className="container-page relative grid gap-12 py-16 text-center sm:grid-cols-2 sm:text-left lg:grid-cols-[1.4fr_1fr_1.3fr_1fr]">
+        <div className="flex flex-col items-center sm:items-start">
+          <Logo className="w-[120px]" />
+          <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-white/65">{tx(s['business.tagline'], 'footer.tagline')}</p>
+          {socials.length > 0 && (
+            <div className="mt-6 flex flex-wrap justify-center gap-2 sm:justify-start">
+              {socials.map(([k, label]) => (
+                <a key={k} href={s[k]} target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-white/75 ring-1 ring-white/15 transition hover:bg-white hover:text-navy">
+                  {label}<ArrowUpRight className="size-3" />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
         <div>
           <h2 className={heading}>{t('footer.quickLinks')}</h2>
-          <ul className="space-y-2 text-sm">
-            {[...NAV, { to: paths.account, label: 'nav.myAccount' }].map((n) => (
-              <li key={n.to}><Link to={n.to} className="hover:text-white hover:underline">{t(n.label)}</Link></li>
+          <ul className="space-y-3">
+            {[...NAV, { to: '/search', label: 'nav.search' }, { to: paths.account, label: 'nav.myAccount' }].map((n) => (
+              <li key={n.to}><Link to={n.to} className={link}>{t(n.label)}</Link></li>
             ))}
           </ul>
         </div>
         <div>
           <h2 className={heading}>{t('footer.contact')}</h2>
-          <ul className="flex flex-col items-center space-y-2.5 text-sm">
-            {s['contact.phone'] && <li className="flex items-center justify-center gap-2"><Phone className="size-4 shrink-0" /><a href={telHref(s['contact.phone'])} className="hover:text-white">{formatPhone(s['contact.phone'])}</a></li>}
-            {s['contact.email'] && <li className="flex items-center justify-center gap-2"><Mail className="size-4 shrink-0" /><a href={`mailto:${s['contact.email']}`} className="break-all hover:text-white">{s['contact.email']}</a></li>}
+          <ul className="flex flex-col items-center space-y-3.5 sm:items-start">
+            {s['contact.phone'] && <li><a href={telHref(s['contact.phone'])} className={cx(link, 'flex items-center gap-3')}><Phone className="size-4 shrink-0 text-brand-bright" />{formatPhone(s['contact.phone'])}</a></li>}
+            {s['contact.email'] && <li><a href={`mailto:${s['contact.email']}`} className={cx(link, 'flex items-center gap-3 break-all')}><Mail className="size-4 shrink-0 text-brand-bright" />{s['contact.email']}</a></li>}
             {s['contact.address'] && (
-              <li className="flex flex-col items-center gap-1">
-                <MapPin className="size-4 shrink-0" />
-                <span className="max-w-xs text-balance whitespace-pre-line">{s['contact.address']}</span>
+              <li className="flex max-w-xs flex-col items-center gap-2 text-[15px] text-white/75 sm:flex-row sm:items-start sm:gap-3">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-brand-bright" />
+                <span className="text-balance whitespace-pre-line">{s['contact.address']}</span>
               </li>
             )}
           </ul>
         </div>
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col items-center sm:items-start">
           <h2 className={heading}>{t('footer.whatsappTitle')}</h2>
-          <p className="mb-4 max-w-xs text-sm">{t('footer.whatsappText')}</p>
-          {wa && <Button as="a" href={whatsappHref(wa)} target="_blank" rel="noopener noreferrer" icon={MessageCircle}>{t('footer.chatWithUs')}</Button>}
-          {socials.length > 0 && (
-            <div className="mt-5 flex flex-wrap justify-center gap-3 text-sm">
-              {socials.map(([k, label]) => <a key={k} href={s[k]} target="_blank" rel="noopener noreferrer" className="hover:text-brand-bright">{label}</a>)}
-            </div>
+          <p className="max-w-xs text-[15px] leading-relaxed text-white/65">{t('footer.whatsappText')}</p>
+          {wa && (
+            <a href={whatsappHref(wa)} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center gap-2 text-[15px] font-semibold text-white transition hover:text-[#5ee08f]">
+              <MessageCircle className="size-4" />{formatPhone(wa)}
+            </a>
           )}
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <p className="container-page py-5 text-xs text-white/60">© {new Date().getFullYear()} {s['business.name'] || 'ANF TECH'}. {t('footer.rights')}</p>
+      <div className="relative border-t border-white/10">
+        <p className="container-page py-6 text-center text-xs text-white/45 sm:text-left">© {new Date().getFullYear()} {s['business.name'] || 'ANF TECH'}. {t('footer.rights')}</p>
       </div>
     </footer>
   )
@@ -179,14 +255,17 @@ function MobileBottomNav() {
     { to: isCustomer ? paths.account : paths.login(), label: 'nav.account', icon: User },
   ]
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white md:hidden" aria-label="Bottom">
+    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-surface/90 backdrop-blur-xl md:hidden" aria-label="Bottom">
       <ul className="grid grid-cols-4">
         {items.map(({ to, label, icon: Icon, end }) => (
           <li key={label}>
             <NavLink to={to} end={end}
-              className={({ isActive }) => cx('flex h-16 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[11px] font-medium leading-tight', isActive ? 'text-brand' : 'text-muted')}>
-              <Icon className="size-5" aria-hidden />
-              <span className="line-clamp-1">{t(label)}</span>
+              className={({ isActive }) => cx('relative flex h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[11px] font-semibold leading-tight transition-colors', isActive ? 'text-brand' : 'text-muted')}>
+              {({ isActive }) => (<>
+                {isActive && <motion.span layoutId="bottom-ind" className="absolute top-0 h-0.5 w-8 rounded-full bg-brand" />}
+                <Icon className="size-5" strokeWidth={isActive ? 2.4 : 2} aria-hidden />
+                <span className="line-clamp-1">{t(label)}</span>
+              </>)}
             </NavLink>
           </li>
         ))}
@@ -201,7 +280,9 @@ export default function CustomerLayout() {
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">{t('nav.skipToContent')}</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-surface focus:p-2">{t('nav.skipToContent')}</a>
+      <RouteProgress />
+      <ContactStrip />
       <Header />
       <main id="main" className="flex-1">
         <ErrorBoundary key={pathname}>

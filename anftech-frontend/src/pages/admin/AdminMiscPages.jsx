@@ -146,7 +146,7 @@ export function SettingsPage() {
           </Card>
         ))}
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur lg:left-60">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:left-60">
         <div className="mx-auto flex max-w-7xl items-center justify-end gap-3 px-4 py-3 sm:px-6">
           {changed.length > 0 && <span className="mr-auto text-sm text-warning">{changed.length} unsaved change(s)</span>}
           <Button onClick={save} loading={busy} disabled={!changed.length}>Save settings</Button>

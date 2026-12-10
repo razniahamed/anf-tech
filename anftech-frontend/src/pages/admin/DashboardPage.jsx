@@ -9,10 +9,16 @@ import { dashboardService } from '../../services/admin/adminService'
 import { paths } from '../../routes/paths'
 import { formatDate, formatDateTime, formatLKR } from '../../utils'
 import { ORDER_STATUS } from '../../utils/constants'
+import { useTheme } from '../../components/theme'
 
 const STATUS_COLORS = {
   PENDING: '#9CA3AF', CONTACTED: '#93A8F5', CONFIRMED: '#0C2C9E', PROCESSING: '#1749E8',
   READY_FOR_DELIVERY: '#B45309', DELIVERED: '#15803D', CANCELLED: '#B91C1C',
+}
+// brighter versions so bars stay visible on the dark dashboard
+const STATUS_COLORS_DARK = {
+  PENDING: '#6b7591', CONTACTED: '#93A8F5', CONFIRMED: '#5b83ff', PROCESSING: '#3561ff',
+  READY_FOR_DELIVERY: '#f5b544', DELIVERED: '#3ecf8e', CANCELLED: '#f87171',
 }
 
 function ChartCard({ title, children, action }) {
@@ -25,6 +31,12 @@ function ChartCard({ title, children, action }) {
 }
 
 export default function DashboardPage() {
+  const { theme } = useTheme()
+  const dark = theme === 'dark'
+  // recharts draws SVG attributes, so colours are picked per mode here
+  const chart = dark
+    ? { grid: '#222a43', bar: '#5b83ff', cursor: 'rgba(91,131,255,0.12)', tick: '#8b94aa', tip: { backgroundColor: '#0e1428', border: '1px solid #222a43', borderRadius: 12, color: '#eef1f8' } }
+    : { grid: '#E5E7EB', bar: '#0C2C9E', cursor: '#EEF2FE', tick: '#667085', tip: { backgroundColor: '#ffffff', border: '1px solid #e6e8ef', borderRadius: 12 } }
   useDocumentTitle('Dashboard')
   const navigate = useNavigate()
   const [days, setDays] = useState(30)
@@ -65,11 +77,11 @@ export default function DashboardPage() {
             <div className="h-64">
               <ResponsiveContainer>
                 <BarChart data={perDay}>
-                  <CartesianGrid vertical={false} stroke="#E5E7EB" />
-                  <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" tickLine={false} axisLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={28} />
-                  <Tooltip formatter={(v, n) => (n === 'amount' ? formatLKR(v) : v)} labelClassName="font-semibold" cursor={{ fill: '#EEF2FE' }} />
-                  <Bar dataKey="count" name="Orders" fill="#0C2C9E" radius={[4, 4, 0, 0]} animationDuration={600} />
+                  <CartesianGrid vertical={false} stroke={chart.grid} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: chart.tick }} interval="preserveStartEnd" tickLine={false} axisLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: chart.tick }} tickLine={false} axisLine={false} width={28} />
+                  <Tooltip formatter={(v, n) => (n === 'amount' ? formatLKR(v) : v)} labelClassName="font-semibold" cursor={{ fill: chart.cursor }} contentStyle={chart.tip} />
+                  <Bar dataKey="count" name="Orders" fill={chart.bar} radius={[4, 4, 0, 0]} animationDuration={600} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -81,10 +93,10 @@ export default function DashboardPage() {
               <ResponsiveContainer>
                 <BarChart data={(charts.data?.ordersByStatus || []).map((x) => ({ ...x, label: ORDER_STATUS[x.status]?.label }))} layout="vertical" margin={{ left: 10 }}>
                   <XAxis type="number" allowDecimals={false} hide />
-                  <YAxis type="category" dataKey="label" width={118} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
-                  <Tooltip cursor={{ fill: '#F7F7F7' }} />
+                  <YAxis type="category" dataKey="label" width={118} tick={{ fontSize: 12, fill: chart.tick }} tickLine={false} axisLine={false} />
+                  <Tooltip cursor={{ fill: chart.cursor }} contentStyle={chart.tip} />
                   <Bar dataKey="count" name="Orders" radius={[0, 4, 4, 0]} animationDuration={600}>
-                    {(charts.data?.ordersByStatus || []).map((x) => <Cell key={x.status} fill={STATUS_COLORS[x.status]} />)}
+                    {(charts.data?.ordersByStatus || []).map((x) => <Cell key={x.status} fill={(dark ? STATUS_COLORS_DARK : STATUS_COLORS)[x.status]} />)}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>

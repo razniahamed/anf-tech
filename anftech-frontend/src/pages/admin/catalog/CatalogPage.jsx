@@ -236,7 +236,7 @@ function UnitsTab() {
 
   return (
     <>
-      <div className="mb-4 rounded-xl bg-white p-4 ring-1 ring-line">
+      <div className="mb-4 rounded-xl bg-surface p-4 ring-1 ring-line">
         <CascadingCatalogSelect value={scope} onChange={setScope} withUnit={false} required={false} allowAll />
       </div>
       <div className="mb-4 flex justify-end">

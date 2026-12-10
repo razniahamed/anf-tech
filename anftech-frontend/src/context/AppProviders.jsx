@@ -8,6 +8,7 @@ import { storage } from '../utils'
 import { OFFICIAL_CONTACT } from '../utils/constants'
 import { duration, ease } from '../utils/motion'
 import { LanguageProvider, useI18n } from '../i18n'
+import { ThemeProvider } from '../components/theme'
 
 // ============================================================ Toasts
 const ToastCtx = createContext(null)
@@ -43,7 +44,7 @@ function ToastProvider({ children }) {
                 initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96, transition: { duration: duration.fast, ease: ease.in } }}
                 transition={{ duration: duration.base, ease: ease.out }}
-                className="pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-xl bg-white p-4 shadow-lift ring-1 ring-line">
+                className="pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-xl bg-surface p-4 shadow-lift ring-1 ring-line">
                 <Icon className={`mt-0.5 size-5 shrink-0 ${colors[t.type]}`} aria-hidden />
                 <div className="flex-1 text-sm text-body">
                   <p>{t.message}</p>
@@ -135,6 +136,7 @@ storage.remove('anf.lastOrder', true)
 
 export default function AppProviders({ children }) {
   return (
+    <ThemeProvider>
     <LanguageProvider>
       <ToastProvider>
         <SettingsProvider>
@@ -144,5 +146,6 @@ export default function AppProviders({ children }) {
         </SettingsProvider>
       </ToastProvider>
     </LanguageProvider>
+    </ThemeProvider>
   )
 }

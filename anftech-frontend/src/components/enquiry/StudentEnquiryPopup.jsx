@@ -143,7 +143,7 @@ export default function StudentEnquiryPopup() {
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby="enquiry-title" aria-describedby="enquiry-subtitle" tabIndex={-1}
             initial={{ opacity: 0, scale: 0.95, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ duration: duration.slow, ease: ease.out }}
-            className="relative w-full max-w-[440px] overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-black/5">
+            className="relative w-full max-w-[440px] overflow-hidden rounded-2xl bg-surface shadow-xl ring-1 ring-black/5">
             <div className="h-1 bg-gradient-to-r from-brand via-brand-bright to-brand" aria-hidden />
 
             <div className="max-h-[calc(100dvh-3rem)] overflow-y-auto px-5 pb-5 pt-4 sm:px-6 sm:pb-6 sm:pt-5">

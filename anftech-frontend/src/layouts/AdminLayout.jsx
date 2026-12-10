@@ -8,6 +8,7 @@ import { useAuth } from '../context/AppProviders'
 import { paths } from '../routes/paths'
 import { cx } from '../utils'
 import { ErrorBoundary } from './CustomerLayout'
+import { ThemeToggle } from '../components/theme'
 import { ForceLanguage } from '../i18n'
 
 const NAV = [
@@ -55,7 +56,7 @@ function AdminShell() {
 
   const out = async () => { await logout(); navigate(paths.admin.login) }
   const sidebar = (
-    <div className="flex h-full flex-col bg-black py-5 text-white">
+    <div className="flex h-full flex-col bg-navy py-5 text-white">
       <Link to={paths.admin.dashboard} className="mb-6 flex items-center gap-3 px-5">
         <Logo className="w-[96px]" /><span className="text-sm font-semibold uppercase tracking-widest text-white/70">Admin</span>
       </Link>
@@ -71,13 +72,14 @@ function AdminShell() {
   return (
     <div className="min-h-dvh bg-mist">
       <aside className="fixed inset-y-0 left-0 hidden w-60 lg:block">{sidebar}</aside>
-      <Drawer open={open} onClose={() => setOpen(false)} side="left" className="bg-black">{sidebar}</Drawer>
+      <Drawer open={open} onClose={() => setOpen(false)} side="left" className="bg-navy">{sidebar}</Drawer>
       <div className="lg:pl-60">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur sm:px-6">
           <button className="flex size-10 items-center justify-center rounded-lg hover:bg-mist lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu className="size-5" />
           </button>
           <div className="ml-auto flex items-center gap-1">
+            <ThemeToggle className="mr-1" />
             <Link to={paths.admin.profile} className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-mist">
               <UserCircle className="size-5 text-muted" />
               <span className="hidden sm:inline">{user.fullName}</span>
