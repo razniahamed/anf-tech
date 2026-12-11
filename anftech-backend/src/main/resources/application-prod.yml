@@ -11,6 +11,16 @@ spring:
     hikari:
       # small pool: hosted MySQL plans usually cap connections
       maximum-pool-size: ${DB_POOL_SIZE:5}
+  flyway:
+    # Production runs ONLY the real schema migrations (V1..Vn) – never db/dev-data.
+    locations: classpath:db/migration
+    # The production DB was imported from a dev database, so its history records the dev-only
+    # repeatable R__sample_data. That file is intentionally not on the prod path, so tolerate a
+    # missing REPEATABLE migration only. Missing VERSIONED migrations still fail validation.
+    # (Setting this list replaces Flyway's default, so *:future is kept to preserve that behaviour.)
+    ignore-migration-patterns:
+      - "repeatable:missing"
+      - "*:future"
 
 server:
   servlet:

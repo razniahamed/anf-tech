@@ -7,8 +7,9 @@ import { cx } from '../../utils'
 
 /**
  * Light / dark mode.
- * The choice is saved in localStorage ('anf.theme'); with no saved choice the device setting is used.
- * index.html applies the class before the first paint, so there is no white flash.
+ * The site always opens in light mode (the device setting is ignored). When the visitor switches,
+ * the choice is kept in sessionStorage ('anf.theme') so it survives reloads in that tab; opening
+ * the link again starts in light mode. index.html applies the class before the first paint.
  */
 const KEY = 'anf.theme'
 const ThemeCtx = createContext({ theme: 'light', toggle: () => {}, setTheme: () => {} })
@@ -17,9 +18,7 @@ export const useTheme = () => useContext(ThemeCtx)
 const initial = () => {
   if (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')) return 'dark'
   try {
-    const saved = localStorage.getItem(KEY)
-    if (saved === 'dark' || saved === 'light') return saved
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    return sessionStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'
   } catch { return 'light' }
 }
 
@@ -33,17 +32,8 @@ export function ThemeProvider({ children }) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#070b1a' : '#ffffff')
   }, [theme])
 
-  // follow the device setting until the visitor picks a mode themselves
-  useEffect(() => {
-    const mq = window.matchMedia?.('(prefers-color-scheme: dark)')
-    if (!mq) return undefined
-    const onChange = (e) => { if (!localStorage.getItem(KEY)) setThemeState(e.matches ? 'dark' : 'light') }
-    mq.addEventListener?.('change', onChange)
-    return () => mq.removeEventListener?.('change', onChange)
-  }, [])
-
   const setTheme = useCallback((next) => {
-    try { localStorage.setItem(KEY, next) } catch { /* private mode */ }
+    try { sessionStorage.setItem(KEY, next) } catch { /* private mode */ }
     const root = document.documentElement
     root.classList.add('theme-anim')
     window.setTimeout(() => root.classList.remove('theme-anim'), 450)

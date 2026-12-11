@@ -12,11 +12,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Sinhala:wght@400;600&display=swap" rel="stylesheet" />
     <script>
-      // apply the saved light/dark mode before the first paint (no white flash)
+      // the site opens in light mode; dark only if the visitor switched to it in this tab (kept across reloads)
       (function () {
         try {
-          var t = localStorage.getItem('anf.theme');
-          if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          localStorage.removeItem('anf.theme'); // old setting from when the choice was remembered forever
+          var t = sessionStorage.getItem('anf.theme');
           if (t === 'dark') { document.documentElement.classList.add('dark'); document.documentElement.style.colorScheme = 'dark'; }
         } catch (e) {}
       })();
