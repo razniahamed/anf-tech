@@ -202,15 +202,24 @@ export function EmptyState({ icon: Icon = PackageOpen, title, message, action, c
   )
 }
 
+// connection problems detected in services/apiClient.js → translated explanation instead of the generic text
+const CONNECTION_ERROR_KEYS = {
+  SERVER_WAKING: 'ui.server.errWaking',
+  OFFLINE: 'ui.server.errOffline',
+  NETWORK: 'ui.server.errNetwork',
+  REQUEST_UNCONFIRMED: 'ui.server.errUnconfirmed',
+}
+
 export function ErrorState({ error, onRetry, className }) {
   const { t } = useI18n()
+  const connectionKey = CONNECTION_ERROR_KEYS[error?.code]
   return (
     <div className={cx('flex flex-col items-center px-6 py-14 text-center', className)} role="alert">
       <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-red-50 text-danger">
         <AlertTriangle className="size-8" aria-hidden />
       </div>
       <h3 className="text-lg font-semibold">{t('ui.errorTitle')}</h3>
-      <p className="mt-1 max-w-md text-sm text-muted">{error?.status === 0 ? error.message : t('ui.errorText')}</p>
+      <p className="mt-1 max-w-md text-sm text-muted">{connectionKey ? t(connectionKey) : error?.status === 0 ? error.message : t('ui.errorText')}</p>
       {onRetry && <Button variant="secondary" className="mt-5" icon={RefreshCw} onClick={onRetry}>{t('ui.tryAgain')}</Button>}
     </div>
   )

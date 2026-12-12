@@ -51,6 +51,8 @@ export default function AuthLayout() {
         <div className="absolute right-4 top-4 sm:right-6 sm:top-6"><ThemeToggle className="bg-surface" /></div>
         <div className="bg-grid mask-radial pointer-events-none absolute inset-0 opacity-60 lg:hidden" aria-hidden />
         <PageTransition className="relative w-full max-w-md">
+          {/* the "server is waking up" notice appears here, above the form, so it never covers the logo or fields */}
+          <div id="server-status-slot" />
           <div className="rounded-[28px] bg-surface p-6 shadow-float ring-1 ring-line sm:p-9">
             <Link to="/" className="mx-auto mb-7 block w-fit lg:hidden"><Logo priority className="w-[110px]" /></Link>
             <Outlet />

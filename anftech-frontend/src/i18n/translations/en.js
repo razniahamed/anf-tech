@@ -296,5 +296,18 @@ export default {
     confirm: 'Confirm',
     genericError: 'Something went wrong.',
     sessionEnded: 'Your login session has ended – you can keep browsing as a guest.',
+    // server wake-up banner and connection errors (services/apiClient.js, ServerStatusBanner)
+    server: {
+      wakingTitle: 'Server is waking up, please wait…',
+      wakingText: 'This can take up to 3–4 minutes after a quiet period. The page will continue automatically.',
+      downTitle: 'The server is taking longer than usual',
+      downText: 'Please check your connection and try again.',
+      offlineTitle: 'You’re offline',
+      offlineText: 'Check your internet connection. We’ll reconnect automatically.',
+      errWaking: 'The server is waking up. Please wait a moment and try again.',
+      errUnconfirmed: 'The server took too long to answer, so we couldn’t confirm this went through. Please check before trying again.',
+      errOffline: 'You’re offline. Check your internet connection and try again.',
+      errNetwork: 'Cannot reach the server. Check your connection and try again.',
+    },
   },
 }

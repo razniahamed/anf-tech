@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { SERVER_STATUS_EVENT } from '../services/apiClient'
 
-/** { data, loading, error, reload, setData } around a service call; re-runs when deps change. */
+// errors meaning "the server could not be reached" – the read is repeated once the server answers again
+const RELOAD_WHEN_SERVER_UP = new Set(['SERVER_WAKING', 'NETWORK', 'OFFLINE'])
+
+/**
+ * { data, loading, error, reload, setData } around a service call; re-runs when deps change.
+ * Use it for reads (GET) only: after a connection error it reloads by itself when the server is back.
+ */
 export function useApi(fn, deps = [], { enabled = true } = {}) {
   const [state, setState] = useState({ data: undefined, loading: enabled, error: null })
   const seq = useRef(0)
@@ -22,6 +29,14 @@ export function useApi(fn, deps = [], { enabled = true } = {}) {
     else setState({ data: undefined, loading: false, error: null })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, ...deps])
+
+  const waitingForServer = enabled && RELOAD_WHEN_SERVER_UP.has(state.error?.code)
+  useEffect(() => {
+    if (!waitingForServer) return undefined
+    const onStatus = (e) => { if (e.detail?.status === 'up') run() }
+    window.addEventListener(SERVER_STATUS_EVENT, onStatus)
+    return () => window.removeEventListener(SERVER_STATUS_EVENT, onStatus)
+  }, [waitingForServer, run])
 
   const setData = useCallback((updater) => setState((s) => ({
     ...s, data: typeof updater === 'function' ? updater(s.data) : updater,

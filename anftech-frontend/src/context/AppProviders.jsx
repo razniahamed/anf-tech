@@ -9,6 +9,7 @@ import { OFFICIAL_CONTACT } from '../utils/constants'
 import { duration, ease } from '../utils/motion'
 import { LanguageProvider, useI18n } from '../i18n'
 import { ThemeProvider } from '../components/theme'
+import ServerStatusBanner from '../components/ui/ServerStatusBanner'
 
 // ============================================================ Toasts
 const ToastCtx = createContext(null)
@@ -139,6 +140,7 @@ export default function AppProviders({ children }) {
     <ThemeProvider>
     <LanguageProvider>
       <ToastProvider>
+        <ServerStatusBanner />
         <SettingsProvider>
           <AuthProvider>
             {children}
